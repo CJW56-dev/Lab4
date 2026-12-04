@@ -530,4 +530,3 @@ class ErrorBanner extends StatelessWidget {
     );
   }
 }
-dir -Force

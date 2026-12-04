@@ -28,15 +28,23 @@ class _StyleAppState extends State<StyleApp> {
   User? _user;
   bool _changingStyle = false;
 
-  // Called after successful login or registration.
-  void _onLogin(User u) {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void _toggleTheme() {
     setState(() {
-      _user = u;
+      _themeMode = _themeMode == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light;
+    });
+  }
+
+  void _onLogin(User user) {
+    setState(() {
+      _user = user;
       _changingStyle = false;
     });
   }
 
-  // Called after the user saves an aesthetic.
   void _onAestheticSaved(String id) {
     setState(() {
       _user = User(_user!.id, _user!.email, id);
@@ -44,7 +52,6 @@ class _StyleAppState extends State<StyleApp> {
     });
   }
 
-  // Return to the login screen.
   void _logout() {
     setState(() {
       _user = null;
@@ -54,15 +61,20 @@ class _StyleAppState extends State<StyleApp> {
 
   @override
   Widget build(BuildContext context) {
-    final a = aestheticById(_user?.aesthetic);
-    final accent = a == null ? AppColors.brand : Color(a.color);
+    final aesthetic = aestheticById(_user?.aesthetic);
 
-    // Select the screen based on the user's login and aesthetic.
+    final accent = aesthetic == null
+        ? AppColors.brand
+        : Color(aesthetic.color);
+
+    final isDark = _themeMode == ThemeMode.dark;
+
     Widget screen;
 
     if (_user == null) {
       screen = AuthScreen(
         onLogin: _onLogin,
+        onToggleTheme: _toggleTheme,
       );
     } else if (_user!.aesthetic == null || _changingStyle) {
       screen = AestheticPickerScreen(
@@ -70,9 +82,11 @@ class _StyleAppState extends State<StyleApp> {
         onSaved: _onAestheticSaved,
         onCancel: _user!.aesthetic == null
             ? null
-            : () => setState(() {
-          _changingStyle = false;
-        }),
+            : () {
+          setState(() {
+            _changingStyle = false;
+          });
+        },
         onLogout: _logout,
       );
     } else {
@@ -91,21 +105,35 @@ class _StyleAppState extends State<StyleApp> {
     return MaterialApp(
       title: 'StyleTS',
       debugShowCheckedModeBanner: false,
-      theme: appTheme(accent),
 
-      // Configure Android status and navigation bar appearance.
+      theme: appTheme(
+        accent,
+        brightness: Brightness.light,
+      ),
+
+      darkTheme: appTheme(
+        accent,
+        brightness: Brightness.dark,
+      ),
+
+      themeMode: _themeMode,
+
       builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light.copyWith(
+          value: (isDark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+              .copyWith(
             statusBarColor: Colors.transparent,
-            systemNavigationBarColor: AppColors.bg,
-            systemNavigationBarIconBrightness: Brightness.light,
+            systemNavigationBarColor:
+            isDark ? AppColors.bg : const Color(0xFFF8F6FA),
+            systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
           ),
           child: child!,
         );
       },
 
-      // Animate transitions between screens.
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 350),
         switchInCurve: Curves.easeOutCubic,

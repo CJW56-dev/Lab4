@@ -6,9 +6,14 @@ import 'models.dart';
 import 'theme.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, required this.onLogin});
+  const AuthScreen({
+    super.key,
+    required this.onLogin,
+    required this.onToggleTheme,
+  });
 
   final void Function(User) onLogin;
+  final VoidCallback onToggleTheme;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -55,175 +60,209 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final secondaryText = isDark
+        ? Colors.white70
+        : const Color(0xFF77717F);
+
+    final footerText = isDark
+        ? Colors.white38
+        : const Color(0xFF9992A0);
 
     return Scaffold(
-      body: GlowBackground(
-        color: AppColors.brand,
-        extra: [
-          for (final id in const ['rock_punk', 'y2k', 'indie'])
-            Color(aestheticById(id)!.color),
-        ],
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Eyebrow('Find your aesthetic'),
-                    const SizedBox(height: 10),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Stack(
+        children: [
+          // Login page background and content.
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Eyebrow('Find your aesthetic'),
+                      const SizedBox(height: 10),
 
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: 'Style'),
-                          TextSpan(
-                            text: 'TS',
-                            style: TextStyle(
-                              fontStyle: FontStyle.italic,
-                              color: cs.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      style: serif(64, height: 1),
-                    ),
-
-                    const SizedBox(height: 16),
-                    const _PaletteBar(),
-                    const SizedBox(height: 16),
-
-                    const Text(
-                      'Save your fits. Own your vibe.',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white70,
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    GlassPanel(
-                      child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
-                        children: [
-                          _ModeToggle(
-                            register: _register,
-                            onChanged: (r) => setState(() {
-                              _register = r;
-                              _error = null;
-                            }),
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          TextField(
-                            controller: _email,
-                            keyboardType:
-                            TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
-                              prefixIcon: Icon(
-                                Icons.alternate_email_rounded,
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(text: 'Style'),
+                            TextSpan(
+                              text: 'TS',
+                              style: TextStyle(
+                                fontStyle: FontStyle.italic,
+                                color: cs.primary,
                               ),
                             ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          TextField(
-                            controller: _pass,
-                            obscureText: _hide,
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              prefixIcon: const Icon(
-                                Icons.lock_outline_rounded,
-                              ),
-                              suffixIcon: IconButton(
-                                tooltip: _hide
-                                    ? 'Show password'
-                                    : 'Hide password',
-                                icon: Icon(
-                                  _hide
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                                onPressed: () => setState(
-                                      () => _hide = !_hide,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          if (_error != null) ...[
-                            const SizedBox(height: 12),
-                            ErrorBanner(_error!),
                           ],
+                        ),
+                        style: serif(64, height: 1),
+                      ),
 
-                          const SizedBox(height: 20),
+                      const SizedBox(height: 16),
+                      const _PaletteBar(),
+                      const SizedBox(height: 16),
 
-                          FilledButton(
-                            onPressed: _busy ? null : _submit,
-                            child: _busy
-                                ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.4,
+                      Text(
+                        'Save your fits. Own your vibe.',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: secondaryText,
+                        ),
+                      ),
+
+                      const SizedBox(height: 32),
+
+                      GlassPanel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _ModeToggle(
+                              register: _register,
+                              onChanged: (r) => setState(() {
+                                _register = r;
+                                _error = null;
+                              }),
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            TextField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(
+                                labelText: 'Email',
+                                prefixIcon: Icon(
+                                  Icons.alternate_email_rounded,
+                                ),
                               ),
-                            )
-                                : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _register
-                                      ? 'Create account'
-                                      : 'Log in',
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            TextField(
+                              controller: _pass,
+                              obscureText: _hide,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
                                 ),
-                                const SizedBox(width: 8),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 20,
+                                suffixIcon: IconButton(
+                                  tooltip: _hide
+                                      ? 'Show password'
+                                      : 'Hide password',
+                                  icon: Icon(
+                                    _hide
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () => setState(
+                                        () => _hide = !_hide,
+                                  ),
                                 ),
-                              ],
+                              ),
+                            ),
+
+                            if (_error != null) ...[
+                              const SizedBox(height: 12),
+                              ErrorBanner(_error!),
+                            ],
+
+                            const SizedBox(height: 20),
+
+                            FilledButton(
+                              onPressed: _busy ? null : _submit,
+                              child: _busy
+                                  ? const SizedBox(
+                                height: 22,
+                                width: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                ),
+                              )
+                                  : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _register
+                                        ? 'Create account'
+                                        : 'Log in',
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.lock_outline,
+                            size: 14,
+                            color: footerText,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Saved only on this device',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: footerText,
                             ),
                           ),
                         ],
                       ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.lock_outline,
-                          size: 14,
-                          color: Colors.white38,
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Saved only on this device',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Colors.white38,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+
+          // Light/dark mode switch.
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 8,
+            right: 16,
+            child: Material(
+              color: isDark
+                  ? const Color(0xFF292630)
+                  : Colors.white,
+              shape: const CircleBorder(),
+              elevation: 3,
+              child: IconButton(
+                tooltip: isDark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
+                onPressed: widget.onToggleTheme,
+                icon: Icon(
+                  isDark
+                      ? Icons.light_mode_rounded
+                      : Icons.dark_mode_rounded,
+                  color: isDark
+                      ? Colors.white
+                      : const Color(0xFF292630),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -272,6 +311,11 @@ class _ModeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final unselectedText = isDark
+        ? Colors.white70
+        : const Color(0xFF77717F);
 
     Widget segment(String label, bool value) {
       final selected = register == value;
@@ -288,7 +332,7 @@ class _ModeToggle extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: selected ? cs.onPrimary : Colors.white70,
+                  color: selected ? cs.onPrimary : unselectedText,
                 ),
                 child: Text(label),
               ),
@@ -301,7 +345,9 @@ class _ModeToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : const Color(0xFFEDE9F2),
         borderRadius: BorderRadius.circular(99),
       ),
       child: Stack(

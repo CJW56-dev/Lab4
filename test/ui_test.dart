@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -44,7 +43,10 @@ void main() {
       await show(
         tester,
         entry.value,
-        AuthScreen(onLogin: (_) {}),
+        AuthScreen(
+          onLogin: (_) {},
+          onToggleTheme: () {},
+        ),
       );
 
       expect(find.text('Log in'), findsWidgets);
